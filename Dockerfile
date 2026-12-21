@@ -31,13 +31,6 @@ RUN mkdir -p /out/data/rules /out/data/rule-cache /out/exportdir \
  && chmod 0644 /out/data/rules/* /out/data/LICENSE \
  && chmod 0700 /out/exportdir
 
-# Stage the bundled rules alone for the entrypoint fallback.
-RUN mkdir -p /out/bundled-rules \
- && cp files/rules/*.ini  /out/bundled-rules/ \
- && cp files/rules/*.yaml /out/bundled-rules/ \
- && cp files/rules/*.list /out/bundled-rules/ \
- && cp files/rules/*.txt  /out/bundled-rules/
-
 # A full distro image provides a complete filesystem and basic tools.
 FROM alpine:3.20
 
@@ -53,9 +46,9 @@ COPY --from=builder /out/data /opt/tower
 # whatever the base image ships.
 COPY --from=builder /out/exportdir /tmp/tower-exports
 
-# Preserve a copy of the bundled rules at a stable path outside /opt/tower
-# so that an entrypoint can restore them if the user's bind mount hides /opt/tower.
-COPY --from=builder /out/bundled-rules /usr/local/share/tower-rules
+# Preserve a copy of the data directory at a stable path outside /opt/tower
+# so that an entrypoint can restore it if the user's bind mount hides /opt/tower.
+COPY --from=builder /out/data /usr/local/share/tower-rules
 
 EXPOSE 8443
 
