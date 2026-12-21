@@ -1,0 +1,5 @@
+# The image only needs the Go sources and the licence. Everything else in the
+# repository would just slow the build context down.
+*
+!tower
+!LICENSE

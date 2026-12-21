@@ -111,6 +111,43 @@ sudo ENABLE_WEB=1 ./deploy/debian-install.sh # 同时装 Web 控制台
 | `LISTEN` | `127.0.0.1:7443` | daemon 监听地址（**必须**是 loopback） |
 | `GO_MIRROR` | 阿里云镜像 | Go 工具链下载地址 |
 
+## Docker
+
+```sh
+docker run -d --name tower \
+  -p 8443:8443 \
+  -v tower-data:/opt/tower \
+  ghcr.io/kiligone/tower:latest
+```
+
+打开 `https://<本机地址>:8443`，默认账号 `admin` / `password`。
+
+容器里只跑 `tower web`。它不是前端 —— 订阅、节点、规则、导出全在这个进程内，
+前端页面也已内嵌在二进制里，宿主机不需要再装任何东西。
+
+| 标签 | 来源 |
+|---|---|
+| `latest` | `main` 分支 |
+| `v1.1.7` 等 | 对应的 git tag |
+
+镜像支持 `linux/amd64` 与 `linux/arm64`。
+
+### 注意事项
+
+- **数据必须挂卷**，否则重建容器会丢订阅、密码和证书。
+- 用**命名卷**（`-v tower-data:/opt/tower`）时，Docker 会用镜像里的 37 个内置规则初始化它。
+- 用 **bind mount**（`-v /宿主机/路径:/opt/tower`）时，目录属主必须是 `65532`，
+  否则服务启动时无法 `chmod` 自己的数据目录：
+
+  ```sh
+  sudo chown -R 65532:65532 /宿主机/路径
+  ```
+
+- 镜像是 distroless：没有 shell、没有包管理器，`docker exec` 进去只能运行 `tower` 本身。
+- 容器以 nonroot（uid `65532`）运行。
+- 不要加 `--tmpfs /tmp` 或 `--read-only`：导出功能需要可写的 `/tmp/tower-exports`，
+  镜像里已按 uid `65532` 预置好，tmpfs 会把它清空。
+
 ## Web 控制台
 
 ```sh
@@ -177,6 +214,7 @@ go build ./cmd/tower
 | `tower/internal/webauth/` | 凭据、会话、登录限流、自签证书 |
 | `tower/files/rules/` | 随包内置的规则方案与离线规则 |
 | `deploy/` | 压缩包构建脚本、部署脚本与 systemd 单元 |
+| `Dockerfile`、`.dockerignore` | 容器镜像构建 |
 | `assets/` | logo |
 
 ## 数据目录
