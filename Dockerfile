@@ -61,4 +61,4 @@ EXPOSE 8443
 
 # Entry point restores the bundled rules directory if it is missing (e.g. when a
 # bind mount overlays /opt/tower).  The main web command is then exec'd.
-ENTRYPOINT ["/bin/sh", "-c", "if [ ! -d /opt/tower/rules ]; then mkdir -p /opt/tower/rules && cp -a /usr/local/share/tower-rules/* /opt/tower/rules; fi; exec tower web -data /opt/tower -listen 0.0.0.0:8443"]
+ENTRYPOINT ["/bin/sh", "-c", "if [ ! -d /opt/tower/rules ]; then cp -a /usr/local/share/tower-rules/* /opt/tower/; fi; exec tower web -data /opt/tower -listen 0.0.0.0:8443"]
