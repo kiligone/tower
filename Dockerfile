@@ -31,22 +31,20 @@ RUN mkdir -p /out/data/rules /out/data/rule-cache /out/exportdir \
  && chmod 0644 /out/data/rules/* /out/data/LICENSE \
  && chmod 0700 /out/exportdir
 
-# distroless carries the CA bundle Go needs to fetch subscriptions over HTTPS,
-# and nothing else: no shell, no package manager, no interpreter.
-FROM gcr.io/distroless/static-debian13
+# A full distro image provides a complete filesystem and basic tools.
+FROM alpine:3.20
+
+# Install CA certificates required for TLS self‑signed certificates.
+RUN apk add --no-cache ca-certificates
 
 # The console, its pages and the client icons are embedded in the binary.
 COPY --from=builder /out/tower /usr/local/bin/tower
-COPY --from=builder --chown=65532:65532 /out/data /opt/tower
+COPY --from=builder /out/data /opt/tower
 
 # The export stream creates its session directory under /tmp and refuses to use
 # one it does not own, so the directory is prepared here instead of relying on
 # whatever the base image ships.
-COPY --from=builder --chown=65532:65532 /out/exportdir /tmp/tower-exports
-
-# distroless' nonroot user. The service chmods its data directory on every
-# start, so a bind mount must be owned by this uid.
-USER 65532:65532
+COPY --from=builder /out/exportdir /tmp/tower-exports
 
 EXPOSE 8443
 

@@ -136,17 +136,8 @@ docker run -d --name tower \
 
 - **数据必须挂卷**，否则重建容器会丢订阅、密码和证书。
 - 用**命名卷**（`-v tower-data:/opt/tower`）时，Docker 会用镜像里的 37 个内置规则初始化它。
-- 用 **bind mount**（`-v /宿主机/路径:/opt/tower`）时，目录属主必须是 `65532`，
-  否则服务启动时无法 `chmod` 自己的数据目录：
-
-  ```sh
-  sudo chown -R 65532:65532 /宿主机/路径
-  ```
-
-- 镜像是 distroless：没有 shell、没有包管理器，`docker exec` 进去只能运行 `tower` 本身。
-- 容器以 nonroot（uid `65532`）运行。
-- 不要加 `--tmpfs /tmp` 或 `--read-only`：导出功能需要可写的 `/tmp/tower-exports`，
-  镜像里已按 uid `65532` 预置好，tmpfs 会把它清空。
+- 用 **bind mount**（`-v /宿主机/路径:/opt/tower`）时，目录属主可以是任意用户；如要保持与镜像一致，可在宿主机上执行 `chown -R 65532:65532 /宿主机/路径`，但这不是强制要求。
+- 不要加 `--tmpfs /tmp` 或 `--read-only`：导出功能需要可写的 `/tmp/tower-exports`，镜像里已准备好，容器以 root 用户运行，无需额外指定 uid。
 
 ## Web 控制台
 
