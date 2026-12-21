@@ -1,0 +1,31 @@
+[Unit]
+Description=Tower management console (HTTPS, LAN)
+Documentation=https://github.com/kenzok8/openwrt-tower
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tower
+Group=tower
+
+# The console is a separate listener from the loopback daemon on purpose: it is
+# reachable from the LAN and therefore needs its own authentication. Bind it to
+# the LAN address you actually want to expose.
+ExecStart=/usr/local/bin/tower web -data /opt/tower -listen 0.0.0.0:8443
+Restart=on-failure
+RestartSec=5s
+
+# The export stream lives in /tmp/tower-exports and must stay visible to the
+# CLI, so PrivateTmp cannot be enabled here.
+NoNewPrivileges=true
+PrivateTmp=false
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+ReadWritePaths=/opt/tower
+
+[Install]
+WantedBy=multi-user.target

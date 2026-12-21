@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # The workflows in .github/workflows use third-party actions by tag.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+
+  # Go module dependencies live next to the source, in tower/go.mod.
+  - package-ecosystem: gomod
+    directory: /tower
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
