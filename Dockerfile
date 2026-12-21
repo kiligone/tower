@@ -46,8 +46,12 @@ COPY --from=builder /out/data /opt/tower
 # whatever the base image ships.
 COPY --from=builder /out/exportdir /tmp/tower-exports
 
+# Preserve a copy of the bundled rules at a stable path outside /opt/tower
+# so that an entrypoint can restore them if the user's bind mount hides /opt/tower.
+COPY --from=builder /out/data /usr/local/share/tower-rules
+
 EXPOSE 8443
 
-# Only the web console is started. It is the full backend, and unlike the
-# daemon it may bind a non-loopback address, which a container requires.
-ENTRYPOINT ["tower", "web", "-data", "/opt/tower", "-listen", "0.0.0.0:8443"]
+# Entry point restores the bundled rules directory if it is missing (e.g. when a
+# bind mount overlays /opt/tower).  The main web command is then exec'd.
+ENTRYPOINT ["/bin/sh", "-c", "if [ ! -d /opt/tower/rules ]; then mkdir -p /opt/tower/rules && cp -a /usr/local/share/tower-rules/* /opt/tower/rules; fi; exec tower web -data /opt/tower -listen 0.0.0.0:8443"]
