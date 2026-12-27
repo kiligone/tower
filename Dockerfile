@@ -47,7 +47,7 @@ COPY --from=builder /out/data /opt/tower
 COPY --from=builder /out/exportdir /tmp/tower-exports
 
 # Preserve a copy of the data directory at a stable path outside /opt/tower
-# so that an entrypoint can restore it if the user's bind mount hides /opt/tower.
+# so that an entrypoint can restore it if the user's bind mount hides /opt/tower
 COPY --from=builder /out/data /usr/local/share/tower-rules
 
 EXPOSE 8443

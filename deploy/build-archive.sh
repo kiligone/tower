@@ -10,7 +10,7 @@
 set -euo pipefail
 
 REPO="${REPO:-$(cd "$(dirname "$0")/.." && pwd)}"
-VERSION="${VERSION:-1.1.7-1}"
+VERSION="${VERSION:-1.1.8-1}"
 ARCH="${ARCH:-$(uname -m)}"
 OUT="${OUT:-$REPO/dist}"
 
